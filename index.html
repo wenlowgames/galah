@@ -124,7 +124,7 @@ dialog .go{background:#f3e2d6}dialog .go.main{background:var(--right);color:#fff
 <div class="eg"><span class="tile no">R</span><span>Grey: not in the word.</span></div>
 <p><strong>You're up against the world.</strong> Everyone who plays gets the same daily word, with a new one at midnight. Finish it to see how you did against everyone else. Practice is just for you, and has as many words as you like. Spelling is Australian.</p>
 <p>Stuck? You can take two hints a game. Each shows one letter in its spot, and appears on your shared result.</p>
-<p>To compare players, the game adds your number of goes to the day's total. It never sends your name or anything about you.</p>
+<p>To compare players, the game adds your number of goes to the day's total. It also counts how many people open the game each day. It never sends your name or anything about you.</p>
 <div class="acts"><button class="go main" data-shut>Let's play</button></div></dialog>
 <dialog id="stats" aria-labelledby="sT"><h2 id="sT">Your stats</h2><p id="sMsg"></p>
 <div id="world" hidden><p id="wMsg" aria-live="polite"></p><h3 id="wT">Everyone today</h3><div id="wBars"></div></div><p id="count" style="margin:14px 0 0"></p>
@@ -311,6 +311,13 @@ function drawWorld() {
   $('wBars').innerHTML = c.map((v, i) => `<div class="bar"><span>${i < 6 ? i + 1 : 'X'}</span><span style="display:flex"><i class="${i === me - 1 ? 'me' : ''}" style="width:${v / m * 100}%">${v}</i></span></div>`).join('');
 }
 
+// ---- how many people open the game: one plain count per device per day ----
+async function countOpen() {
+  const from = ON_GH ? 'gh' : /\.itch\.zone$/.test(location.hostname) ? 'itch' : '', n = S.daily.n;
+  if (!from || S.opened === n || navigator.webdriver) return;
+  try { const j = await (await fetch(`${WORLD_URL}?d=${n}&o=${from}`, { credentials: 'omit' })).json(); if (j.opened === n) { S.opened = n; save(); } } catch {}
+}
+
 let tick;
 function openStats() {
   const s = S.stats, d = S.daily, w = dailyWord(d.n), dw = d.guesses.includes(w), dd = dw || d.guesses.length >= ROWS;
@@ -343,7 +350,7 @@ addEventListener('keydown', e => {
   else if (e.key === 'Backspace') { e.preventDefault(); press('Backspace'); }
   else if (/^[a-z]$/i.test(e.key)) press(e.key.toLowerCase());
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy && S.daily.n !== dayNo()) { freshen(); save(); draw(); greet(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy && S.daily.n !== dayNo()) { freshen(); save(); draw(); greet(); } if (!document.hidden) countOpen(); });
 
 // Install button: only shown when the phone or computer says the game can be installed
 let ask = null;
@@ -355,6 +362,7 @@ if (ON_GH && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.
 freshen(); draw(); greet();
 if (!S.seen) { S.seen = true; $('help').showModal(); }
 save();
+countOpen();
 }
 </script>
 </body>
