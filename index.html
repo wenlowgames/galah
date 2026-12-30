@@ -14,6 +14,7 @@
 <style>
 :root{color-scheme:light;--ink:#33222e;--right:#cf2560;--close:#ffc62e;--no:#626a78;--paper:#fff8f1;--earth:#a8432c;
 --t:clamp(28px,min(14.5vw,calc((100dvh - 434px)/6)),62px)}
+:root:has(#tools.two){--t:clamp(26px,min(14.5vw,calc((100dvh - 452px)/6)),62px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;color:var(--ink);background:#a8432c;font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation}
@@ -27,19 +28,32 @@ header button{height:44px;padding:0 12px;border-radius:12px;background:#fff8f1b8
 .modes{display:flex;background:#fff8f1b8;border-radius:12px;padding:3px}
 .modes button{height:38px;padding:0 11px;background:none;border-radius:9px}
 .modes [aria-pressed=true]{background:var(--ink);color:#fff}
-#stage{width:calc(var(--t)*5 + 48px);height:92px;display:flex;align-items:flex-end;position:relative;z-index:1}
+#stage{width:max(calc(var(--t)*5 + 48px),min(350px,100%));height:92px;display:flex;align-items:flex-end;position:relative;z-index:1}
 #bird{width:104px;height:104px;flex:none;margin-bottom:-12px;overflow:visible}
-#say{flex:none;width:max-content;max-width:min(250px,calc(50vw + var(--t)*2.5 - 96px));background:#fff;border-radius:16px;padding:8px 14px;margin:0 0 16px 4px;position:relative;font-weight:800;line-height:1.2}
+#say{flex:none;width:max-content;max-width:min(250px,calc(100% - 104px));background:#fff;border-radius:16px;padding:8px 14px;margin:0 0 16px 4px;position:relative;font-weight:800;line-height:1.2}
 #say::before{content:"";position:absolute;left:-9px;bottom:12px;border:6px solid transparent;border-right:10px solid #fff;border-left:0}
 #crest{transform-origin:66px 26px;transition:transform .3s}
 .happy #crest,.alert #crest{transform:rotate(-24deg) scale(1.25)}
 .happy{animation:hop .45s 3}
 .sad #head{transform:rotate(14deg);transform-origin:62px 50px}
+/* talking beak, nodding head, winning wing flap */
+#beakTop,#beakLow{transform-origin:84px 44px}
+.talk #beakTop{animation:beakTop .26s infinite}.talk #beakLow{animation:beakLow .26s infinite}
+.talk:not(.sad) #head{animation:nod .52s infinite;transform-origin:62px 50px}
+@keyframes beakTop{50%{transform:rotate(-9deg)}}
+@keyframes beakLow{50%{transform:rotate(26deg)}}
+@keyframes nod{50%{transform:rotate(-4deg)}}
+#wing,#wingFar{transform-origin:48px 52px}#wingFar{opacity:0}
+.flap #wing{animation:flap .3s 8}.flap #wingFar{animation:flapFar .3s 8}
+@keyframes flap{0%,100%{transform:rotate(20deg)}50%{transform:rotate(112deg)}}
+@keyframes flapFar{0%,100%{opacity:1;transform:translateX(16px) scaleX(-1) rotate(20deg)}50%{opacity:1;transform:translateX(16px) scaleX(-1) rotate(112deg)}}
+#say span{animation:word .12s backwards}
+@keyframes word{0%{opacity:0}}
 #lid{opacity:0}.sad #lid{opacity:1}
 #bird:not(.sad) #lid{animation:blink 5s infinite}
 @keyframes blink{0%,95%,100%{opacity:0}96%,99%{opacity:1}}
 @keyframes hop{50%{transform:translateY(-14px) rotate(-5deg)}}
-#board{background:var(--paper);border-radius:18px;padding:12px;display:grid;gap:5px;box-shadow:0 5px 0 #d99a7c}
+#board{justify-content:center;min-width:min(350px,100%);background:var(--paper);border-radius:18px;padding:12px;display:grid;gap:5px;box-shadow:0 5px 0 #d99a7c}
 .row{display:grid;grid-template-columns:repeat(5,var(--t));gap:5px}
 .tile{width:var(--t);height:var(--t);display:grid;place-items:center;font:900 calc(var(--t)*.56)/1 Nunito,sans-serif;text-transform:uppercase;border-radius:12px;background:#f3e2d6;position:relative}
 .tile.full{box-shadow:inset 0 0 0 3px #b98f7c}
@@ -52,15 +66,17 @@ header button{height:44px;padding:0 12px;border-radius:12px;background:#fff8f1b8
 @keyframes flip{0%{transform:scaleY(1)}50%{transform:scaleY(0)}100%{transform:scaleY(1)}}
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
-#tools{display:flex;gap:8px;margin:12px 0 8px;min-height:44px}
+#tools{display:flex;justify-content:center;gap:8px;margin:12px 0 8px;min-height:44px}
+#tools.two{margin:9px 0 4px}
 #tools button,dialog .go{height:44px;padding:0 18px;border-radius:22px;background:var(--paper);font-weight:800}
-#tools button:disabled{opacity:.55;cursor:default}
+#tools button{flex:none}
+#clues{align-self:center;max-width:430px;background:var(--paper);border-radius:14px;padding:5px 12px;font-size:15px;line-height:1.2}
+#clues p{margin:2px 0}#clues b{color:var(--right);font-weight:900}
 #keys{width:100%;display:grid;gap:6px;margin-top:auto}
 #keys div{display:flex;gap:5px;justify-content:center}
 .key{flex:1;max-width:46px;height:48px;padding:0;border-radius:9px;background:var(--paper);font-weight:800;font-size:18px;text-transform:uppercase}
 .key.wide{flex:1.6;max-width:76px;font-size:14px;text-transform:none}
 .key.right{background:var(--right);color:#fff}.key.close{background:var(--close)}.key.no{background:#6b2a1e;color:#f0c9b8}
-.key.hint{box-shadow:inset 0 0 0 3px var(--right)}
 dialog{border:0;border-radius:22px;background:var(--paper);color:var(--ink);padding:22px;width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 28px)}
 dialog::backdrop{background:#33222eb0}
 h2{font:400 26px/1.1 "Titan One",Nunito,sans-serif;margin:0 0 10px;color:var(--right)}
@@ -76,6 +92,8 @@ dialog .go{background:#f3e2d6}dialog .go.main{background:var(--right);color:#fff
 #shareText{width:100%;font:16px/1.3 monospace;height:150px;margin-top:10px;border:2px solid #d9b9a8;border-radius:10px;padding:8px}
 [hidden]{display:none!important}
 @media(max-width:420px){h1{font-size:25px}header{gap:4px}header button{padding:0 9px;font-size:15px}.modes button{padding:0 8px}}
+@media(max-height:720px){#tools:has(#clues:not([hidden])){margin:8px 0 4px}#tools.two{margin:5px 0 3px}#clues{font-size:14px;padding:3px 10px;line-height:1.15}#clues p{margin:1px 0}}
+@media(max-height:640px){#stage{height:78px}#stage #bird{width:90px;height:90px}#say{font-size:15px;margin-bottom:8px;padding:6px 12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -102,19 +120,20 @@ dialog .go{background:#f3e2d6}dialog .go.main{background:var(--right);color:#fff
 <div id="stage">
 <svg id="bird" viewBox="0 0 110 110" aria-hidden="true">
 <path fill="#8f97a5" d="M30 84 8 108l13 2 24-20z"/><path fill="#6f7785" d="M34 86 18 110l10-1 20-18z"/>
+<path id="wingFar" fill="#8f97a5" d="M46 48c-16 8-26 28-22 48 14 0 32-12 36-28 2-10-4-20-14-20z"/>
 <path fill="#e4557f" d="M60 32c26 2 32 30 24 50-6 16-20 22-34 20-14-3-18-16-14-34 4-20 10-36 24-36z"/>
 <path fill="#c93c69" d="M84 82c-6 16-20 22-34 20-6-1-10-5-12-9 18 6 34 2 48-20z"/>
-<path fill="#aab1bd" d="M46 48c-16 8-26 28-22 48 14 0 32-12 36-28 2-10-4-20-14-20z"/>
-<path fill="none" stroke="#7d8492" stroke-width="3" stroke-linecap="round" d="M29 88c10-3 18-9 22-17M30 77c8-3 14-8 17-14"/>
+<g id="wing"><path fill="#aab1bd" d="M46 48c-16 8-26 28-22 48 14 0 32-12 36-28 2-10-4-20-14-20z"/>
+<path fill="none" stroke="#7d8492" stroke-width="3" stroke-linecap="round" d="M29 88c10-3 18-9 22-17M30 77c8-3 14-8 17-14"/></g>
 <g id="head"><path id="crest" fill="#ffd3dc" d="M56 30C50 18 54 8 62 4c0 6 2 8 6 9 0-4 3-7 6-8 2 8 8 14 10 24z"/>
 <circle cx="69" cy="38" r="20" fill="#e4557f"/><path fill="#ffd3dc" d="M50 33c4-13 26-20 38-2-12 0-24-2-38 2z"/>
-<path fill="#f2e6cf" d="M86 34c11 0 14 10 8 22-3-6-8-8-13-8z"/><path fill="#cbb894" d="M81 48c5 0 9 2 11 6-4 4-9 2-12-1z"/>
+<path id="beakTop" fill="#f2e6cf" d="M86 34c11 0 14 10 8 22-3-6-8-8-13-8z"/><path id="beakLow" fill="#cbb894" d="M81 48c5 0 9 2 11 6-4 4-9 2-12-1z"/>
 <circle cx="75" cy="37" r="6.5" fill="#f6b9c6"/><circle cx="76" cy="37" r="4" fill="#33222e"/><circle cx="77.500" cy="35.500" r="1.300" fill="#fff"/><path id="lid" fill="#c93c69" d="M68 36h14v5a7 5 0 0 1-14 0z"/></g>
 <path fill="none" stroke="#4b505b" stroke-width="4" stroke-linecap="round" d="M50 100v6M62 100v6"/>
 </svg>
 <div id="say" role="status" aria-live="polite">G'day! Guess my word.</div></div>
 <div id="board" role="group" aria-label="Guesses"></div>
-<div id="tools"><button id="bHint">Hint</button><button id="bInstall" hidden>Install</button><button id="bNext" hidden>New word</button><button id="bResult" hidden>See result</button></div>
+<div id="tools"><div id="clues" hidden></div><button id="bHint">Hint</button><button id="bInstall" hidden>Install</button><button id="bNext" hidden>New word</button><button id="bResult" hidden>See result</button></div>
 <div id="keys"></div>
 </main>
 <dialog id="help" aria-labelledby="hT"><h2 id="hT">How to play</h2>
@@ -123,7 +142,7 @@ dialog .go{background:#f3e2d6}dialog .go.main{background:var(--right);color:#fff
 <div class="eg"><span class="tile close">I</span><span>Yellow with a line: in the word, but somewhere else.</span></div>
 <div class="eg"><span class="tile no">R</span><span>Grey: not in the word.</span></div>
 <p><strong>You're up against the world.</strong> Everyone who plays gets the same daily word, with a new one at midnight. Finish it to see how you did against everyone else. Practice is just for you, and has as many words as you like. Spelling is Australian.</p>
-<p>Stuck? You can take two hints a game. Each shows one letter in its spot, and appears on your shared result.</p>
+<p>Stuck? You can take two hints a game. The first is a little riddle about one letter, and a ? shows you where it goes. The second is a clue to the whole word. Hints appear on your shared result.</p>
 <p>To compare players, the game adds your number of goes to the day's total. It also counts how many people open the game each day. It never sends your name or anything about you.</p>
 <div class="acts"><button class="go main" data-shut>Let's play</button></div></dialog>
 <dialog id="stats" aria-labelledby="sT"><h2 id="sT">Your stats</h2><p id="sMsg"></p>
@@ -132,6 +151,7 @@ dialog .go{background:#f3e2d6}dialog .go.main{background:var(--right);color:#fff
 <div class="acts"><button class="go main" id="bShare">Copy result</button><button class="go" id="bAgain">Practice</button><button class="go" data-shut>Close</button></div>
 <h3>Your daily games</h3><div class="nums" id="nums"></div><div id="dist"></div></dialog>
 <script src="words.js"></script>
+<script src="clues.js"></script>
 <script>
 {
 const ON_GH = location.hostname === 'wenlowgames.github.io'; // the installable copy; the other copy is on itch.io
@@ -159,7 +179,7 @@ const G = () => S[S.mode];
 const word = () => S.mode === 'daily' ? dailyWord(S.daily.n) : S.practice.word;
 const won = () => G().guesses.includes(word());
 const over = () => won() || G().guesses.length >= ROWS;
-let busy = false;
+let busy = false, ask = null; // ask: the browser's install offer
 
 function score(g, w) {
   const out = Array(5).fill('no'), left = {};
@@ -175,7 +195,46 @@ $('keys').innerHTML = ['qwertyuiop', 'asdfghjkl', '>zxcvbnm<'].map(r => '<div>' 
   c === '<' ? '<button class="key wide" data-k="Backspace" aria-label="Delete letter">Del</button>' :
   `<button class="key" data-k="${c}">${c}</button>`).join('') + '</div>').join('');
 
-function say(t, mood = '') { $('say').textContent = t; $('bird').setAttribute('class', mood); }
+let hush;
+function say(t, mood = '') {
+  const words = t.split(' '), each = Math.min(90, 1500 / words.length);
+  $('say').replaceChildren(...words.flatMap((x, i) => { const e = document.createElement('span'); e.textContent = x; e.style.animationDelay = i * each + 'ms'; return i ? [' ', e] : [e]; }));
+  $('bird').setAttribute('class', mood + ' talk'); clearTimeout(hush);
+  hush = setTimeout(() => $('bird').classList.remove('talk'), Math.max(900, words.length * each + 300));
+}
+
+// ---- hints: g.hints[0] is the spot the letter riddle is about, a second entry means the word clue was taken ----
+const NTH = ['1st', '2nd', '3rd', '4th', '5th'];
+const RIDDLES = {
+  a: ["I'm the very first in the alphabet.", 'The best mark on a school report.', "I'm in the middle of a cat."],
+  b: ['I sound like an insect that makes honey.', '"To __ or not to __", said Hamlet.', 'I come second in the alphabet.'],
+  c: ['I sound like the big blue place you swim at the beach.', 'The vitamin in oranges.', 'I sound like what you do with your eyes.'],
+  d: ['The vitamin you get from sunshine.', "I'm at both ends of Dad.", 'Dogs, ducks and donkeys all start with me.'],
+  e: ['Twice in a week, once in a year, never in a day.', "I'm at the end of time and the start of everything.", 'Eggs, elephants and Easter all start with me.'],
+  f: ['The school mark nobody wants.', "I'm at the start of fun and the end of a loaf.", 'Fish, frogs and Fridays all start with me.'],
+  g: ["I'm in the middle of the night, but never in the day.", 'My own name starts with me!', "I come before 'day, mate!"],
+  h: ['Some say "aitch" and some say "haitch".', "I'm at the start of a hug and the end of a laugh.", 'Take me off a hat and you get "at".'],
+  i: ['I sound like something you see with.', 'Me, myself and __.', "I'm in the middle of a pie."],
+  j: ['June and July both start with me.', 'Jam, jelly and jokes all start with me.', 'I sound like a noisy bird, the blue __.'],
+  k: ['The King starts with me, but the Queen does not.', "I'm in a knife and a knee, but you can't hear me.", "I'm short for OK in a text message."],
+  l: ['A learner driver puts me on the car.', 'Twice in a bell, once in a lamp.', 'Love, laughter and lollies all start with me.'],
+  m: ["I look like McDonald's golden arches.", 'Once in a minute, twice in a moment.', 'The noise you make when food is yummy.'],
+  n: ["I'm at both ends of noon.", 'Tip me on my side and I look like a Z.', 'Nuts, noodles and November all start with me.'],
+  o: ["I'm as round as a ring.", 'Twice in a spoon, once in a fork, never in a knife.', 'I look just like a zero.'],
+  p: ['I sound like a little green vegetable.', 'New drivers put me on the car after L.', "I'm at both ends of a pup."],
+  q: ['I sound like a line of people waiting.', 'U nearly always comes after me.', 'The Queen starts with me, but the King does not.'],
+  r: ["I'm a pirate's favourite letter.", 'Twice in a carrot, once in a radish.', 'I sound like the middle of "how are you?"'],
+  s: ['A snake makes my sound.', 'I turn one cat into two cats.', 'Superman wears me on his chest.'],
+  t: ['I sound like a nice hot cuppa.', 'I sound like what a golf ball sits on.', 'You cross me when you write me.'],
+  u: ['I sound like a female sheep.', "I'm shaped like a horseshoe.", 'I sound like the person playing this game!'],
+  v: ['Geese fly in my shape.', 'Hold up two fingers for peace and you make me.', 'The Roman number five.'],
+  w: ['I look like an M standing on its head.', 'Who, what, when and why all start with me.', 'My name says double, but I look like two Vs.'],
+  x: ['I mark the spot on a treasure map.', "I'm a kiss at the end of a letter.", 'The Roman number ten.'],
+  y: ['I sound like a question kids ask all day.', "I'm at the end of a day and the start of a year.", 'Yellow, yes and yum all start with me.'],
+  z: ["I'm the very last in the alphabet.", 'Write a row of me and someone is snoring.', 'Zorro slashes me with his sword.']
+};
+const riddle = g => { const a = RIDDLES[word()[g.hints[0]]]; return a[(g.rid || 0) % a.length]; };
+const wordClue = () => CLUES[[...DAILY, ...PRACTICE].indexOf(word())] || `It starts with ${word()[0].toUpperCase()} and ends with ${word()[4].toUpperCase()}.`;
 
 function draw(upto = G().guesses.length) {
   const g = G(), w = word();
@@ -184,20 +243,25 @@ function draw(upto = G().guesses.length) {
     if (r < g.guesses.length) { c = g.guesses[r][i]; k = r < upto ? score(g.guesses[r], w)[i] : 'full'; }
     else if (r === g.guesses.length && !over()) {
       if (g.cur[i]) { c = g.cur[i]; k = 'full'; }
-      else if (g.hints.includes(i)) { c = w[i]; k = 'ghost'; }
+      else if (g.hints[0] === i) { c = '?'; k = 'ghost'; }
     }
     t.textContent = c; t.className = 'tile ' + k;
-    t.setAttribute('aria-label', c ? c.toUpperCase() + (NAMES[k] ? ', ' + NAMES[k] : k === 'ghost' ? ', hint' : '') : 'empty');
+    t.setAttribute('aria-label', c ? c.toUpperCase() + (NAMES[k] ? ', ' + NAMES[k] : '') : 'empty');
+    if (k === 'ghost') t.setAttribute('aria-label', 'empty, your letter riddle is about this one');
   }));
   const rank = { no: 1, close: 2, right: 3 }, ks = {};
   g.guesses.slice(0, upto).forEach(x => score(x, w).forEach((k, i) => { if ((rank[k] || 0) > (rank[ks[x[i]]] || 0)) ks[x[i]] = k; }));
   document.querySelectorAll('.key').forEach(b => {
     const k = b.dataset.k; if (k.length > 1) return;
-    b.className = 'key ' + (ks[k] || '') + (g.hints.some(i => w[i] === k) ? ' hint' : '');
+    b.className = 'key ' + (ks[k] || '');
     b.setAttribute('aria-label', k.toUpperCase() + (ks[k] ? ', ' + NAMES[ks[k]] : ''));
   });
   const done = over() && upto === g.guesses.length, left = MAXH - g.hints.length;
-  $('bHint').hidden = done; $('bHint').disabled = !left; $('bHint').textContent = left ? `Hint (${left} left)` : 'No hints left';
+  $('bHint').hidden = done || !left; $('bHint').textContent = `Hint (${left} left)`;
+  $('clues').hidden = done || left === MAXH; $('tools').classList.toggle('two', !done && !left);
+  const line = (a, b) => { const p = document.createElement('p'), h = document.createElement('b'); h.textContent = a + ': '; p.append(h, b); return p; };
+  $('clues').replaceChildren(...(g.hints.length ? [line(NTH[g.hints[0]] + ' letter', riddle(g))] : []), ...(left ? [] : [line('The word', wordClue())]));
+  $('bInstall').hidden = !ask || g.hints.length > 0;
   $('bNext').hidden = !(done && S.mode === 'practice'); $('bResult').hidden = !(done && S.mode === 'daily');
   $('mDaily').setAttribute('aria-pressed', S.mode === 'daily'); $('mPractice').setAttribute('aria-pressed', S.mode === 'practice');
 }
@@ -205,7 +269,7 @@ function draw(upto = G().guesses.length) {
 const WIN = ['Strewth! First go?', 'You little ripper!', 'Bonza! Three goes.', 'Good on ya, mate!', "Got there! She'll be right.", 'Phew! That was close.'];
 const greet = () => {
   const n = G().guesses.length;
-  if (won()) say(WIN[n - 1], 'happy');
+  if (won()) say(WIN[n - 1], 'happy flap');
   else if (over()) say(`Ya galah! It was ${word().toUpperCase()}.`, 'sad');
   else say(n ? 'Welcome back. Your go!' : S.mode === 'daily' ? 'The whole world gets this word today. Can you beat them?' : 'Practice time. Have a crack!');
 };
@@ -260,10 +324,14 @@ function hint() {
   if (busy || over()) return;
   const g = G(), w = word();
   if (g.hints.length >= MAXH) return;
-  const open = [0,1,2,3,4].filter(i => !g.hints.includes(i) && !g.guesses.some(x => x[i] === w[i]));
-  if (!open.length) return;
-  const i = pick(open); g.hints.push(i); save(); draw();
-  say(`Psst. ${['First','Second','Third','Fourth','Last'][i]} letter is ${w[i].toUpperCase()}.`, 'alert');
+  if (!g.hints.length) {
+    // a spot not solved yet, and if possible a letter not found at all yet
+    const open = [0,1,2,3,4].filter(i => !g.guesses.some(x => x[i] === w[i])), fresh = open.filter(i => !g.guesses.some(x => x.includes(w[i])));
+    if (!open.length) return say("You've found every letter, mate!", 'alert');
+    const i = pick(fresh.length ? fresh : open), seen = S.rid || (S.rid = {});
+    g.rid = seen[w[i]] || 0; seen[w[i]] = g.rid + 1; g.hints.push(i);
+    save(); draw(); say(`Psst! About the ${NTH[i]} letter... ${riddle(g)}`, 'alert');
+  } else { g.hints.push(-1); save(); draw(); say(wordClue(), 'alert'); }
 }
 
 function shareText() {
@@ -353,10 +421,9 @@ addEventListener('keydown', e => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy && S.daily.n !== dayNo()) { freshen(); save(); draw(); greet(); } if (!document.hidden) countOpen(); });
 
 // Install button: only shown when the phone or computer says the game can be installed
-let ask = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('bInstall').hidden = false; });
-addEventListener('appinstalled', () => { $('bInstall').hidden = true; });
-$('bInstall').onclick = () => { $('bInstall').hidden = true; if (ask) ask.prompt(); ask = null; };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; draw(); });
+addEventListener('appinstalled', () => { ask = null; draw(); });
+$('bInstall').onclick = () => { if (ask) ask.prompt(); ask = null; draw(); };
 if (ON_GH && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 freshen(); draw(); greet();
