@@ -14,7 +14,8 @@
 <style>
 :root{color-scheme:light;--ink:#33222e;--right:#cf2560;--close:#ffc62e;--no:#626a78;--paper:#fff8f1;--earth:#a8432c;
 --t:clamp(28px,min(14.5vw,calc((100dvh - 434px)/6)),62px)}
-:root:has(#tools.two){--t:clamp(26px,min(14.5vw,calc((100dvh - 452px)/6)),62px)}
+:root:has(#tools.two){--t:clamp(26px,min(14.5vw,calc((100dvh - 470px)/6)),62px)}
+:root:has(#tools.prac){--t:clamp(22px,min(14.5vw,calc((100dvh - 500px)/6)),62px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;color:var(--ink);background:#a8432c;font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation}
@@ -57,7 +58,7 @@ header button{height:44px;padding:0 12px;border-radius:12px;background:#fff8f1b8
 .row{display:grid;grid-template-columns:repeat(5,var(--t));gap:5px}
 .tile{width:var(--t);height:var(--t);display:grid;place-items:center;font:900 calc(var(--t)*.56)/1 Nunito,sans-serif;text-transform:uppercase;border-radius:12px;background:#f3e2d6;position:relative}
 .tile.full{box-shadow:inset 0 0 0 3px #b98f7c}
-.tile.ghost{color:#a0533d;opacity:.75;box-shadow:inset 0 0 0 2px #d58f70}
+.tile.ghost{color:#8f3a24;box-shadow:inset 0 0 0 2px #c9704d}
 .tile.right{background:var(--right);color:#fff;border-radius:50%}
 .tile.close{background:var(--close)}
 .tile.close::after{content:"";position:absolute;bottom:9%;width:32%;height:4px;border-radius:4px;background:var(--ink)}
@@ -74,6 +75,9 @@ header button{height:44px;padding:0 12px;border-radius:12px;background:#fff8f1b8
 #tools.two{margin:9px 0 4px}
 #tools button,dialog .go{height:44px;padding:0 18px;border-radius:22px;background:var(--paper);font-weight:800}
 #tools button{flex:none}
+#btns{display:flex;gap:8px;flex:none}
+/* practice with clues up: clues on their own line, Hint and Give up underneath */
+#tools.prac{flex-wrap:wrap;gap:6px 8px;margin:8px 0 6px}#tools.prac #clues{flex:0 1 430px}#tools.prac #btns{flex:1 0 100%;justify-content:center}
 #clues{align-self:center;max-width:430px;background:var(--paper);border-radius:14px;padding:5px 12px;font-size:15px;line-height:1.2}
 /* word card: big picture, the word, what it means */
 .card{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:12px 16px;box-shadow:0 4px 0 #d99a7c;text-align:left;animation:pop .45s .3s backwards}
@@ -110,7 +114,8 @@ dialog .go{background:#f3e2d6}dialog .go.main{background:var(--right);color:#fff
 [hidden]{display:none!important}
 @media(max-width:420px){h1{font-size:25px}header{gap:4px}header button{padding:0 9px;font-size:15px}.modes button{padding:0 8px}}
 @media(max-height:720px){#tools:has(#clues:not([hidden])){margin:8px 0 4px}#tools.two{margin:5px 0 3px}#clues{font-size:14px;padding:3px 10px;line-height:1.15}#clues p{margin:1px 0}}
-@media(max-height:640px){#stage{height:78px}#stage #bird{width:90px;height:90px}#say{font-size:15px;margin-bottom:8px;padding:6px 12px}}
+@media(max-height:720px){#tools.prac{margin:5px 0 4px}#tools.prac #btns button{height:42px}:root:has(#tools.prac) .key{height:44px}:root:has(#tools.prac){--t:clamp(22px,min(14.5vw,calc((100dvh - 472px)/6)),62px)}}
+@media(max-height:640px){:root:has(#tools.prac){--t:clamp(22px,calc((100dvh - 452px)/6),62px)}#stage{height:78px}#stage #bird{width:90px;height:90px}#say{font-size:15px;margin-bottom:8px;padding:6px 12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -150,7 +155,7 @@ dialog .go{background:#f3e2d6}dialog .go.main{background:var(--right);color:#fff
 </svg>
 <div id="say" role="status" aria-live="polite">G'day! Guess my word.</div></div>
 <div id="board" role="group" aria-label="Guesses"></div>
-<div id="tools"><div id="clues" hidden></div><button id="bHint">Hint</button><button id="bInstall" hidden>Install</button><button id="bResult" hidden>See result</button></div>
+<div id="tools"><div id="clues" hidden></div><div id="btns"><button id="bHint">Hint</button><button id="bQuit" hidden>Give up</button></div><button id="bInstall" hidden>Install</button><button id="bResult" hidden>See result</button></div>
 <div id="low"><div id="keys"></div><div id="after" hidden><div id="pWord" class="card"></div><button id="bNext">New word</button></div></div>
 </main>
 <dialog id="help" aria-labelledby="hT"><h2 id="hT">How to play</h2>
@@ -160,8 +165,11 @@ dialog .go{background:#f3e2d6}dialog .go.main{background:var(--right);color:#fff
 <div class="eg"><span class="tile no">R</span><span>Grey: not in the word.</span></div>
 <p><strong>You're up against the world.</strong> Everyone who plays gets the same daily word, with a new one at midnight. Finish it to see how you did against everyone else. Practice is just for you, and has as many words as you like. Spelling is Australian.</p>
 <p>Stuck? You can take two hints a game. The first is a little riddle about one letter, and a ? shows you where it goes. The second is a clue to the whole word. Hints appear on your shared result.</p>
+<p>Practice is more relaxed. You can take a third hint, which fills in a letter, or give up and see the word.</p>
 <p>To compare players, the game adds your number of goes to the day's total. It also counts how many people open the game each day. It never sends your name or anything about you.</p>
 <div class="acts"><button class="go main" data-shut>Let's play</button></div></dialog>
+<dialog id="quit" aria-labelledby="qT"><h2 id="qT">Show you the word?</h2><p>This ends the practice game. It doesn't count against you.</p>
+<div class="acts"><button class="go main" id="bShow">Yes, show me</button><button class="go" data-shut>Keep trying</button></div></dialog>
 <dialog id="stats" aria-labelledby="sT"><h2 id="sT">Your stats</h2><p id="sMsg"></p><div id="sWord" class="card" hidden></div>
 <div id="world" hidden><p id="wMsg" aria-live="polite"></p><h3 id="wT">Everyone today</h3><div id="wBars"></div></div><p id="count" style="margin:14px 0 0"></p>
 <textarea id="shareText" readonly hidden aria-label="Result to copy"></textarea>
@@ -176,7 +184,7 @@ const ON_GH = location.hostname === 'wenlowgames.github.io'; // the installable 
 const SHARE_URL = ON_GH ? 'https://wenlowgames.github.io/galah/' : 'https://wenlowgames.itch.io/galah';
 const WORLD_URL = 'https://script.google.com/macros/s/AKfycbxvVoPv_GJbopr07WKP9KpFNsG5iQoVLYljsLgAHynQ0DAFdpvC07hNBlLxDURxUbMWrA/exec'; // anonymous daily totals, code in counter/
 const FIRST = Date.UTC(2026, 11, 29); // day 1
-const KEY = 'galah.v1', ROWS = 6, MAXH = 2;
+const KEY = 'galah.v1', ROWS = 6;
 const $ = id => document.getElementById(id);
 const valid = new Set([...DAILY, ...PRACTICE, ...EXTRA]);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -196,7 +204,8 @@ function freshen() {
 const G = () => S[S.mode];
 const word = () => S.mode === 'daily' ? dailyWord(S.daily.n) : S.practice.word;
 const won = () => G().guesses.includes(word());
-const over = () => won() || G().guesses.length >= ROWS;
+const over = () => won() || G().guesses.length >= ROWS || !!G().quit; // quit: gave up, practice only
+const maxHints = () => S.mode === 'daily' ? 2 : 3;
 let busy = false, ask = null; // ask: the browser's install offer
 
 function score(g, w) {
@@ -221,7 +230,8 @@ function say(t, mood = '') {
   hush = setTimeout(() => $('bird').classList.remove('talk'), Math.max(900, words.length * each + 300));
 }
 
-// ---- hints: g.hints[0] is the spot the letter riddle is about, a second entry means the word clue was taken ----
+// ---- hints: g.hints[0] is the spot the letter riddle is about, a second entry means the word clue was taken,
+// a third (practice only) is the spot of the letter filled in ----
 const NTH = ['1st', '2nd', '3rd', '4th', '5th'];
 const RIDDLES = {
   a: ["I'm the very first in the alphabet.", 'The best mark on a school report.', "I'm in the middle of a cat."],
@@ -271,11 +281,12 @@ function draw(upto = G().guesses.length) {
     if (r < g.guesses.length) { c = g.guesses[r][i]; k = r < upto ? score(g.guesses[r], w)[i] : 'full'; }
     else if (r === g.guesses.length && !over()) {
       if (g.cur[i]) { c = g.cur[i]; k = 'full'; }
+      else if (g.hints[2] === i) { c = w[i]; k = 'ghost'; }
       else if (g.hints[0] === i) { c = '?'; k = 'ghost'; }
     }
     t.textContent = c; t.className = 'tile ' + k;
     t.setAttribute('aria-label', c ? c.toUpperCase() + (NAMES[k] ? ', ' + NAMES[k] : '') : 'empty');
-    if (k === 'ghost') t.setAttribute('aria-label', 'empty, your letter riddle is about this one');
+    if (k === 'ghost') t.setAttribute('aria-label', c === '?' ? 'empty, your letter riddle is about this one' : 'hint, this letter is ' + c.toUpperCase());
   }));
   const rank = { no: 1, close: 2, right: 3 }, ks = {};
   g.guesses.slice(0, upto).forEach(x => score(x, w).forEach((k, i) => { if ((rank[k] || 0) > (rank[ks[x[i]]] || 0)) ks[x[i]] = k; }));
@@ -284,12 +295,13 @@ function draw(upto = G().guesses.length) {
     b.className = 'key ' + (ks[k] || '');
     b.setAttribute('aria-label', k.toUpperCase() + (ks[k] ? ', ' + NAMES[ks[k]] : ''));
   });
-  const done = over() && upto === g.guesses.length, left = MAXH - g.hints.length;
+  const done = over() && upto === g.guesses.length, taken = g.hints.length, left = maxHints() - taken, prac = S.mode === 'practice';
   $('bHint').hidden = done || !left; $('bHint').textContent = `Hint (${left} left)`;
-  $('clues').hidden = done || left === MAXH; $('tools').classList.toggle('two', !done && !left);
+  $('bQuit').hidden = done || !prac;
+  $('clues').hidden = done || !taken; $('tools').classList.toggle('two', !done && !prac && taken > 1); $('tools').classList.toggle('prac', !done && prac && taken > 0);
   const line = (a, b) => { const p = document.createElement('p'), h = document.createElement('b'); h.textContent = a + ': '; p.append(h, b); return p; };
-  $('clues').replaceChildren(...(g.hints.length ? [line(NTH[g.hints[0]] + ' letter', riddle(g))] : []), ...(left ? [] : [line('The word', wordClue())]));
-  $('bInstall').hidden = !ask || !$('clues').hidden;
+  $('clues').replaceChildren(...(g.hints.length ? [line(NTH[g.hints[0]] + ' letter', riddle(g))] : []), ...(taken < 2 ? [] : [line('The word', wordClue())]));
+  $('bInstall').hidden = !ask || prac || !$('clues').hidden;
   const pDone = done && S.mode === 'practice';
   $('after').hidden = !pDone; $('tools').hidden = pDone; $('keys').classList.toggle('off', pDone); if (pDone) card($('pWord'), w);
   $('bResult').hidden = !(done && S.mode === 'daily');
@@ -300,6 +312,7 @@ const WIN = ['Strewth! First go?', 'You little ripper!', 'Bonza! Three goes.', '
 const greet = () => {
   const n = G().guesses.length;
   if (won()) say(WIN[n - 1], 'happy flap');
+  else if (G().quit) say(`No worries! It was ${word().toUpperCase()}.`);
   else if (over()) say(`Ya galah! It was ${word().toUpperCase()}.`, 'sad');
   else say(n ? 'Welcome back. Your go!' : S.mode === 'daily' ? 'The whole world gets this word today. Can you beat them?' : 'Practice time. Have a crack!');
 };
@@ -360,7 +373,7 @@ function press(k) {
 function hint() {
   if (busy || over()) return;
   const g = G(), w = word();
-  if (g.hints.length >= MAXH) return;
+  if (g.hints.length >= maxHints()) return;
   if (!g.hints.length) {
     // a spot not solved yet, and if possible a letter not found at all yet
     const open = [0,1,2,3,4].filter(i => !g.guesses.some(x => x[i] === w[i])), fresh = open.filter(i => !g.guesses.some(x => x.includes(w[i])));
@@ -368,7 +381,19 @@ function hint() {
     const i = pick(fresh.length ? fresh : open), seen = S.rid || (S.rid = {});
     g.rid = seen[w[i]] || 0; seen[w[i]] = g.rid + 1; g.hints.push(i);
     save(); draw(); say(`Psst! About the ${NTH[i]} letter... ${riddle(g)}`, 'alert');
-  } else { g.hints.push(-1); save(); draw(); say(wordClue(), 'alert'); }
+  } else if (g.hints.length < 2) { g.hints.push(-1); save(); draw(); say(wordClue(), 'alert'); }
+  else {
+    // fill in a letter: one not solved yet, and if possible not found at all and not the riddle's
+    const open = [0,1,2,3,4].filter(i => !g.guesses.some(x => x[i] === w[i])), other = open.filter(i => i !== g.hints[0]), fresh = other.filter(i => !g.guesses.some(x => x.includes(w[i])));
+    if (!open.length) return say("You've found every letter, mate!", 'alert');
+    const i = pick(fresh.length ? fresh : other.length ? other : open); g.hints.push(i);
+    save(); draw(); say(`Here you go. The ${NTH[i]} letter is ${w[i].toUpperCase()}.`, 'alert');
+  }
+}
+function giveUp() {
+  $('quit').close();
+  if (S.mode !== 'practice' || busy || over()) return;
+  const g = G(); g.quit = true; g.cur = ''; save(); draw(); greet();
 }
 
 function shareText() {
@@ -445,7 +470,7 @@ $('stats').addEventListener('close', () => clearInterval(tick));
 
 function setMode(m) { if (busy) return; S.mode = m; freshen(); if (m === 'practice' && over()) S.practice = newPractice(); save(); draw(); greet(); }
 $('mDaily').onclick = () => setMode('daily'); $('mPractice').onclick = () => setMode('practice');
-$('bHint').onclick = hint; $('bStats').onclick = openStats; $('bResult').onclick = openStats; $('bShare').onclick = share;
+$('bHint').onclick = hint; $('bQuit').onclick = () => { if (!busy) $('quit').showModal(); }; $('bShow').onclick = giveUp; $('bStats').onclick = openStats; $('bResult').onclick = openStats; $('bShare').onclick = share;
 $('bNext').onclick = () => setMode('practice'); $('bAgain').onclick = () => { $('stats').close(); setMode('practice'); };
 $('bHelp').onclick = () => $('help').showModal();
 document.querySelectorAll('[data-shut]').forEach(b => b.onclick = () => b.closest('dialog').close());
